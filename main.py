@@ -1,19 +1,5 @@
-from database import init_database, DB_PATH
+from database import *
 import sqlite3
-from contextlib import contextmanager
-
-@contextmanager
-def db_connection():
-    connection = None
-    try:
-        connection = sqlite3.connect(DB_PATH)
-        with connection:
-            yield connection
-    finally:
-        if connection is not None:
-            connection.close()
-
-
 
 def card_reader():
     card_uid = "CC"
@@ -56,42 +42,63 @@ def use_credit(card_uid):
         """, (card_uid,))
     return cursor.rowcount == 1
 
+def menu(card_uid):
+    print("1.Check balance")
+    print("2.Add credits")
+    print("3.Use credit")
+    print("4.Reset card")
+    print("5.Exit")
+
+    choice = input()
+    if choice == "1":
+        result = get_balance(card_uid)
+        if result is not None:
+            print(f"Card uid: {result[0]} Balance: {result[1]}")
+        else:
+            print("Card was not found")
+    elif choice == "2":
+        result = add_credits(card_uid)
+        if result:
+            print("Top up 2 credits")
+        else:
+            print("Card was not found")
+    elif choice == "3":
+        result = use_credit(card_uid)
+        if result:
+            print("Credit deducted successfully")
+        else:
+            print("Card not found or insufficient credits")
+    elif choice == "4":
+        result = reset_card(card_uid)
+        if result:
+            print("Card balance reset successfully")
+        else:
+            print("Card was not found")
+    elif choice == "5":
+        return False
+    else:
+        print("Wrong number")
+    return True
 
 
 def main():
     print("Starting LaundryOS...")
     try:
-        card_uid = card_reader()
-        init_database()
-        # card_data = get_balance(card_uid)
-        # if card_data is not None:
-        #     print(f"Card ID: {card_data[0]}; Balance: {card_data[1]}")
-        # else:
-        #     print("Card was not found")
+         init_database()
+    except sqlite3.Error as db_error:
+        print(f"Database initialization error occured: {db_error}")
+        return
 
-        # add_credits(card_uid)
-        # card_data = get_balance(card_uid)
-        # if card_data is not None:
-        #     print(f"Card ID: {card_data[0]}; Balance: {card_data[1]}")
-        # else:
-        #     print("Card was not found")
-
-        result = use_credit(card_uid)
-        if result:
-            print("Bla bla bla")
-        else:
-            print("Be be be")
-
-        # card_data = get_balance(card_uid)
-        # if card_data is not None:
-        #     print(f"Card ID: {card_data[0]}; Balance: {card_data[1]}")
-        # else:
-        #     print("Card was not found")
-
-    except sqlite3.OperationalError as error:
-        print(f"Database error: {error}")
-    except RuntimeError as run:
-        print(f"Caught runtime error: {run}")
+    while True:
+        try:
+            card_uid = card_reader()
+            running = menu(card_uid)
+            if not running:
+                break
+        except sqlite3.OperationalError as error:
+            print(f"Database error: {error}")
+        except RuntimeError as run:
+            print(f"Caught runtime error: {run}")
 
 if __name__ == "__main__":
     main()

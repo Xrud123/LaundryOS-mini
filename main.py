@@ -1,6 +1,9 @@
 from database import init_database, DB_PATH, db_connection
 import sqlite3
 from cards import card_reader, get_balance, add_credits, reset_card, use_credit
+from gui import *
+import sys
+
 
 def menu(card_uid):
     print("1.Check balance")
@@ -42,19 +45,25 @@ def menu(card_uid):
 
 
 def main():
-    print("Starting LaundryOS...")
-    try:
-         init_database()
-    except sqlite3.Error as db_error:
-        print(f"Database initialization error occured: {db_error}")
-        return
+    # print("Starting LaundryOS...")
+    # try:
+    #      init_database()
+    # except sqlite3.Error as db_error:
+    #     print(f"Database initialization error occured: {db_error}")
+    #     return
 
     while True:
         try:
-            card_uid = card_reader()
-            running = menu(card_uid)
-            if not running:
-                break
+            # card_uid = card_reader()
+            # running = menu(card_uid)
+            # if not running:
+            #     break
+            app = QtWidgets.QApplication([])
+            widget = MyWidget()
+            widget.resize(800, 600)
+            widget.show()
+            sys.exit(app.exec())
+            
         except sqlite3.OperationalError as error:
             print(f"Database error: {error}")
         except RuntimeError as run:
